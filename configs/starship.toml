@@ -1,0 +1,42 @@
+format = """
+[┌──\\(](bold #f7768e)$username[@](bold #f7768e)$hostname[\\)-\\[](bold #f7768e)$directory[\\]](bold #f7768e)${custom.vpn}$git_branch$git_status
+[└─](bold #f7768e)$character"""
+
+add_newline = true
+scan_timeout = 10
+
+[character]
+format = "$symbol "
+success_symbol = "[#](bold #f7768e)"
+error_symbol = "[✗](bold #f7768e)"
+vimcmd_symbol = "[❮](bold #7aa2f7)"
+
+[username]
+style_user = "bold #c0caf5"
+style_root = "bold #c0caf5"
+format = "[$user]($style)"
+show_always = true
+
+[hostname]
+ssh_only = false
+format = "[$hostname](bold #c0caf5)"
+
+[directory]
+style = "bold #7aa2f7"
+format = "[$path]($style)"
+truncation_length = 0
+truncate_to_repo = false
+
+[custom.vpn]
+command = "ip -4 a | awk '/tun|wg/ && /inet / {print $2}' | cut -d/ -f1 | head -n1"
+when = "ip link show | grep -qE 'tun|wg'"
+format = "[-\\[](bold #f7768e)[$output](bold #9ece6a)[\\]](bold #f7768e)"
+shell = ["bash", "--noprofile", "--norc"]
+
+[git_branch]
+format = "[-\\(](bold #f7768e)[$branch]($style)[\\)](bold #f7768e)"
+style = "bold #bb9af7"
+
+[git_status]
+style = "bold #f7768e"
+format = "([$all_status$ahead_behind]($style)) "

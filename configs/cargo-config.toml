@@ -1,0 +1,30 @@
+[build]
+rustflags = [
+    "-Z", "tune-cpu=native",
+    "-C", "target-cpu=native",
+    "-C", "opt-level=3",
+    "-C", "linker=clang",
+    "-C", "link-arg=--ld-path=mold",
+    "-C", "link-arg=-flto",
+    "-C", "link-arg=-march=native",
+    "-C", "link-arg=-Wl,--gc-sections",
+    "-C", "link-arg=-Wl,--sort-common",
+    "-C", "link-arg=-Wl,--as-needed",
+    "-C", "link-arg=-Wl,-z,now",
+]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[env]
+CC = { value = "/usr/bin/clang", force = true }
+CXX = { value = "/usr/bin/clang++", force = true }
+CFLAGS = { value = "-march=native -O3 -pipe -flto -fno-plt -fno-semantic-interposition -ffunction-sections -fdata-sections -falign-functions=32 -mprefer-vector-width=256 -fomit-frame-pointer -fno-math-errno -fno-trapping-math", force = true }
+CXXFLAGS = { value = "-march=native -O3 -pipe -flto -fno-plt -fno-semantic-interposition -ffunction-sections -fdata-sections -falign-functions=32 -mprefer-vector-width=256 -fomit-frame-pointer -fno-math-errno -fno-trapping-math", force = true }
+LDFLAGS = { value = "-flto --ld-path=mold -Wl,-O3 -Wl,--gc-sections -Wl,--sort-common -Wl,--as-needed -Wl,-z,now", force = true }
+
+[net]
+git-fetch-with-cli = true

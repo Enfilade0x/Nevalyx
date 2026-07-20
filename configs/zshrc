@@ -1,0 +1,183 @@
+[ -r /etc/profile.d/profile.sh ] && source /etc/profile.d/profile.sh
+
+typeset -gU cdpath fpath path
+setopt NO_BEEP AUTO_CD INTERACTIVE_COMMENTS COMPLETE_IN_WORD
+setopt NO_CASE_GLOB EXTENDED_GLOB GLOB_DOTS MULTIOS
+setopt PROMPT_SUBST
+
+WORDCHARS='_-.'
+
+HISTFILE=~/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt APPEND_HISTORY INC_APPEND_HISTORY SHARE_HISTORY
+setopt HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_SPACE HIST_REDUCE_BLANKS HIST_VERIFY
+export HISTIGNORE="pwd:ls:cd:history:clear:exit:passwd:pass*:export*:hydra*:crackmapexec*:netexec*:nxc*:winexe*:smbclient*:impacket*:sqlmap*:proxychains*"
+
+autoload -Uz compinit
+if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+  compinit -d ~/.zcompdump
+else
+  compinit -C -d ~/.zcompdump
+fi
+( zcompile ~/.zcompdump ) &!
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.zsh_cache
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{blue}── %d ──%f'
+
+zstyle ':completion:*' squeeze-slashes true
+zstyle ':completion:*' file-sort modification
+zstyle ':completion:*:*:kill:*' menu yes select
+zstyle ':completion:*:kill:*' force-list always
+zstyle ':completion:*:processes' command 'ps -u $USER -o pid,user,comm -w'
+
+bindkey -e
+bindkey '^[[A' up-line-or-history
+bindkey '^[[B' down-line-or-history
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[3~' delete-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^U' backward-kill-line
+bindkey '^W' backward-kill-word
+
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
+eval "$(starship init zsh)"
+
+if [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+  ZSH_AUTOSUGGEST_USE_ASYNC=1
+  ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+  ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+  ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+  ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=245'
+  bindkey '^F' autosuggest-accept
+  bindkey '^[[C' autosuggest-accept
+fi
+
+
+
+if command -v fzf &>/dev/null; then
+  export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border=rounded --color=bg+:#24283b,fg+:#c0caf5,hl:#7aa2f7,hl+:#7dcfff,pointer:#bb9af7,marker:#e0af68,spinner:#7aa2f7"
+  [[ -f /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
+  [[ -f /usr/share/fzf/completion.zsh ]] && source /usr/share/fzf/completion.zsh
+  if command -v fd &>/dev/null; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+  fi
+fi
+
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+
+if command -v eza &>/dev/null; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -l --icons --group-directories-first --no-user --time-style=relative'
+  alias la='eza -la --icons --group-directories-first'
+  alias lt='eza --tree --icons -L 2'
+else
+  alias ls='ls --color=auto'
+  alias ll='ls -lh'
+  alias la='ls -lAh'
+fi
+command -v bat &>/dev/null && export BAT_THEME="Monokai Extended" && alias cat='bat --style=plain --paging=never'
+
+alias grep='grep --color=auto'
+alias cp='cp -iv'
+alias mv='mv -iv'
+alias rm='rm -iv'
+alias mkdir='mkdir -pv'
+alias df='duf'
+alias du='dust'
+alias htop='btm'
+alias ping='gping'
+alias jq='jaq'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias c='clear'
+alias q='exit'
+alias ports='netstat -tulanp'
+alias tools='cd /opt/Tools'
+alias ad='cd /opt/Tools/AD'
+alias privesc='cd /opt/Tools/Privesc'
+alias c2='cd /opt/Tools/C2'
+alias payloads='cd /opt/Tools/Payloads'
+alias recon='cd /opt/Tools/Recon'
+alias credentials='cd /opt/Tools/Credentials'
+alias spoofing='cd /opt/Tools/Spoofing_Relaying'
+alias lateral='cd /opt/Tools/LateralMovement'
+alias wordlists='cd /opt/Tools/Wordlists'
+alias databases='cd /opt/Tools/Databases'
+alias evasion='cd /opt/Tools/DefenseEvasion'
+alias misc='cd /opt/Tools/Misc'
+alias web='cd /opt/Tools/Web'
+alias pivoting='cd /opt/Tools/Pivoting'
+
+alias cargo='env LD_PRELOAD="" cargo'
+alias rustup='env LD_PRELOAD="" rustup'
+alias rustc='env LD_PRELOAD="" rustc'
+alias uv='env LD_PRELOAD="" uv'
+alias pip='env LD_PRELOAD="" pip'
+alias gem='env LD_PRELOAD="" gem'
+alias cpanm='env LD_PRELOAD="" cpanm'
+alias go='env LD_PRELOAD="" go'
+alias paru='env LD_PRELOAD="" paru'
+alias pacman='env LD_PRELOAD="" pacman'
+alias makepkg='env LD_PRELOAD="" makepkg'
+
+alias www='python3 -m http.server 80'
+alias wwwftp='python3 -m pyftpdlib -p 21 -w'
+alias wwwup='python3 -m uploadserver 80'
+
+
+alias serve='goshs -p 8080 -u'
+alias rshell='rlwrap nc -lvnp'
+alias scan='rustscan -a'
+alias nse='ls /usr/share/nmap/scripts/ | grep'
+
+alias b64e='base64 -w0'
+alias b64d='base64 -d'
+alias md5='md5sum'
+alias sha1='sha1sum'
+alias sha256='sha256sum'
+alias urlencode='python3 -c "import sys, urllib.parse as ul; print(ul.quote_plus(sys.argv[1]))"'
+alias urldecode='python3 -c "import sys, urllib.parse as ul; print(ul.unquote_plus(sys.argv[1]))"'
+
+mkcd() { mkdir -p "$1" && cd "$1"; }
+
+
+
+getip() {
+    ip -4 addr show $1 2>/dev/null | grep -oP '(?<=inet\s)\d+(\.\d+){3}'
+}
+
+export COLORTERM="truecolor"
+export EDITOR="${commands[nvim]:-${commands[vim]:-vi}}"
+export VISUAL="$EDITOR"
+export PAGER="less"
+export LESS="-RiFXMq"
+export LANG="${LANG:-en_US.UTF-8}"
+export MANPAGER="less -R"
+
+precmd_functions+=(set_cursor_beam)
+set_cursor_beam() {
+    echo -ne '\e[6 q'
+}
+
+
+if [[ -f /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh ]]; then
+  source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+fi
+
+
