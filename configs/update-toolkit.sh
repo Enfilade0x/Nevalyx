@@ -55,6 +55,7 @@ update_python() {
 
 update_ruby() {
     info "Upgrading global Ruby gems"
+    $SUDO env RBENV_ROOT=/opt/rbenv gem update --system >> /tmp/update-ruby.log 2>&1
     $SUDO env RBENV_ROOT=/opt/rbenv gem update wpscan evil-winrm cmsscan > /tmp/update-ruby.log 2>&1
     done_msg "Ruby updates finished"
 }
@@ -69,7 +70,14 @@ update_java() {
 
 update_git_repos() {
     info "Upgrading Git repositories in /opt/Tools"
-    $SUDO find /opt/Tools -name '.git' -type d -prune -execdir sh -c 'git fetch --depth 1 origin HEAD && git reset --hard FETCH_HEAD' \; > /tmp/update-git.log 2>&1
+    $SUDO find /opt/Tools -name '.git' -type d -prune -execdir sh -c '
+        branch=$(git symbolic-ref --short HEAD 2>/dev/null) || branch=""
+        if [ -n "$branch" ]; then
+            git fetch --depth 1 origin "$branch" && git reset --hard "origin/$branch"
+        else
+            git fetch --depth 1 origin HEAD && git reset --hard FETCH_HEAD
+        fi
+    ' \; > /tmp/update-git.log 2>&1
     done_msg "Git repository updates finished"
 }
 
@@ -94,7 +102,7 @@ update_standalone_binaries() {
     local ligolo_ver
     ligolo_ver=$(get_latest_github_release "nicocha30/ligolo-ng" | sed 's/^v//')
     if [ -n "$ligolo_ver" ]; then
-        $SUDO rm -f /opt/Tools/Pivoting/ligolo-ng/ligolo-ng_*
+        $SUDO rm -rf /opt/Tools/Pivoting/ligolo-ng/ligolo-ng_*
         echo "Downloading Ligolo-ng v${ligolo_ver}..." >> /tmp/update-binaries.log
         $SUDO aria2c -x 4 -s 4 -q -d /opt/Tools/Pivoting/ligolo-ng --allow-overwrite=true -Z \
             "https://github.com/nicocha30/ligolo-ng/releases/download/v${ligolo_ver}/ligolo-ng_agent_${ligolo_ver}_linux_amd64.tar.gz" \
