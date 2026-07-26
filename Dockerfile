@@ -305,6 +305,7 @@ RUN mkdir -p /opt/Tools/{AD,Privesc,Credentials,Databases,C2,Payloads,Pivoting,R
     git clone --depth 1 https://github.com/zyn3rgy/LdapRelayScan.git /opt/Tools/AD/LdapRelayScan && \
     git clone --depth 1 https://github.com/evilmog/ntlmv1-multi.git /opt/Tools/AD/ntlmv1-multi && \
     git clone --depth 1 https://github.com/bitsadmin/wesng.git /opt/Tools/Privesc/wesng && \
+    git clone --depth 1 https://github.com/Noz2/RootHound.git /opt/Tools/Privesc/RootHound && \
     git clone --depth 1 https://github.com/NetDirect/nfsshell.git /opt/Tools/Misc/nfsshell && \
     git clone --depth 1 https://github.com/GerbenJavado/LinkFinder.git /opt/Tools/Web/LinkFinder && \
     git clone --depth 1 https://github.com/micahvandeusen/gMSADumper.git /opt/Tools/AD/gMSADumper && \
