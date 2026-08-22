@@ -1,42 +1,48 @@
 format = """
-[┌──\\(](bold #f7768e)$username[@](bold #f7768e)$hostname[\\)-\\[](bold #f7768e)$directory[\\]](bold #f7768e)${custom.vpn}$git_branch$git_status
-[└─](bold #f7768e)$character"""
+[┌──\\(](bold #5de4c7)$username[@](bold #f87171)$hostname[\\)-\\[](bold #5de4c7)$directory[\\]](bold #5de4c7)${custom.vpn}$git_branch$git_status$cmd_duration
+[└─╴](bold #5de4c7)$character"""
 
 add_newline = true
 scan_timeout = 10
+command_timeout = 500
 
 [character]
 format = "$symbol "
-success_symbol = "[#](bold #f7768e)"
-error_symbol = "[✗](bold #f7768e)"
-vimcmd_symbol = "[❮](bold #7aa2f7)"
+success_symbol = "[#](bold #f87171)"
+error_symbol = "[✗](bold #f87171)"
+vimcmd_symbol = "[❮](bold #5de4c7)"
 
 [username]
-style_user = "bold #c0caf5"
-style_root = "bold #c0caf5"
+style_user = "bold #f87171"
+style_root = "bold #f87171"
 format = "[$user]($style)"
 show_always = true
 
 [hostname]
 ssh_only = false
-format = "[$hostname](bold #c0caf5)"
+format = "[$hostname](bold #f87171)"
 
 [directory]
-style = "bold #7aa2f7"
-format = "[$path]($style)"
+style = "bold #89b4fa"
+format = "[ $path]($style)"
 truncation_length = 0
 truncate_to_repo = false
 
 [custom.vpn]
 command = "ip -4 a | awk '/tun|wg/ && /inet / {print $2}' | cut -d/ -f1 | head -n1"
 when = "ip link show | grep -qE 'tun|wg'"
-format = "[-\\[](bold #f7768e)[$output](bold #9ece6a)[\\]](bold #f7768e)"
+format = "[-\\[](bold #5de4c7)[󰖂 $output](bold #a6e3a1)[\\]](bold #5de4c7)"
 shell = ["bash", "--noprofile", "--norc"]
 
 [git_branch]
-format = "[-\\(](bold #f7768e)[$branch]($style)[\\)](bold #f7768e)"
-style = "bold #bb9af7"
+format = "[-\\(](bold #5de4c7)[ $branch]($style)[\\)](bold #5de4c7)"
+style = "bold #c4a7e7"
 
 [git_status]
-style = "bold #f7768e"
-format = "([$all_status$ahead_behind]($style)) "
+style = "bold #f87171"
+format = "([$all_status$ahead_behind]($style))"
+
+[cmd_duration]
+min_time = 2_000
+format = " [took $duration]($style)"
+style = "bold #f9e2af"

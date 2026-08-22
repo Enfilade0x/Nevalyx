@@ -58,7 +58,7 @@ RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked,id=v3 \
         python perl bind zig rsync cifs-utils nfs-utils \
         socat tcpdump smbclient rlwrap freerdp swaks whois traceroute jq sshpass \
         upx ocl-icd paru mono dotnet-sdk dotnet-runtime \
-        masscan wget hping redis \
+        masscan wget hping redis net-snmp openldap sqlite \
         noto-fonts ttf-firacode-nerd fontconfig firefox-wayland-cachy-hg
 
 ENV LD_PRELOAD=/usr/lib/libmimalloc.so
@@ -81,7 +81,8 @@ RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked,id=v3 \
         proxychains-ng-git openvpn powershell-bin fzf termshark john hcxkeys \
         hydra-git seclists \
         zsh-fast-syntax-highlighting \
-        nbtscan onesixtyone netdiscover google-chrome
+        zsh-history-substring-search \
+        nbtscan onesixtyone netdiscover google-chrome dnsenum2
 
 RUN rustup toolchain install nightly && \
     rustup default nightly
@@ -136,7 +137,8 @@ RUN curl -s "https://get.sdkman.io" | bash && \
     touch /etc/skel/.zshrc && \
     echo '#!/bin/bash' > /usr/local/bin/sdk && \
     echo 'source /opt/sdkman/bin/sdkman-init.sh && sdk "$@"' >> /usr/local/bin/sdk && \
-    chmod +x /usr/local/bin/sdk
+    chmod +x /usr/local/bin/sdk && \
+    ln -s /usr/bin/core_perl/pod2man /usr/bin/pod2man
 
 RUN --mount=type=cache,target=/opt/cargo/registry,id=v3 \
     --mount=type=cache,target=/opt/cargo/git,id=v3 \
@@ -149,7 +151,12 @@ RUN --mount=type=cache,target=/opt/cargo/registry,id=v3 \
     cargo install --git https://github.com/BurntSushi/ripgrep.git ripgrep && \
     cargo install --git https://github.com/asciinema/asciinema && \
     cargo install --git https://github.com/evilsocket/legba.git --locked && \
-    cargo install eza fd-find zoxide starship bottom du-dust procs gping jaq gitoxide
+    cargo install fd-find zoxide starship bottom du-dust procs gping jaq gitoxide
+
+RUN --mount=type=cache,target=/opt/cargo/registry,id=v3 \
+    --mount=type=cache,target=/opt/cargo/git,id=v3 \
+    export LD_PRELOAD="" && \
+    cargo install --git https://github.com/eza-community/eza.git --locked
 
 RUN --mount=type=cache,target=/opt/go/pkg/mod,id=v3 \
     --mount=type=cache,target=/opt/go/cache,id=v3 \
@@ -216,7 +223,7 @@ RUN --mount=type=cache,target=/opt/uv-cache,id=v3 \
     uv tool install https://github.com/yaap7/ldapsearch-ad.git && \
     uv tool install https://github.com/arthaud/git-dumper.git && \
     uv tool install fierce && \
-    uv tool install https://github.com/Chocapikk/pwncat-vl.git && \
+    uv tool install pwncat-vl && \
     uv tool install cupp && \
     uv tool install https://github.com/AutoRecon/AutoRecon.git && \
     uv tool install https://github.com/sc0tfree/updog.git && \
